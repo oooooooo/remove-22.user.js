@@ -25,7 +25,7 @@ Amazon アソシエイトリンクを取り除きます。
 
 [Tampermonkey](https://www.tampermonkey.net/) か
 [Violentmonkey](https://violentmonkey.github.io/) を入れてから、
-[remove-22.user.js](https://github.com/oooooooo/remove-22/raw/main/remove-22.user.js)
+[remove-22.user.js](https://github.com/oooooooo/remove-22.user.js/raw/main/remove-22.user.js)
 を開きます。
 
 ## 開発

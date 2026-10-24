@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Remove=22: Amazon Affiliate Tag Remover
-// @namespace    https://github.com/oooooooo/remove-22
+// @namespace    https://github.com/oooooooo/remove-22.user.js
 // @version      1.4.1
 // @description  Strip Amazon associate tags (tag=*-22) from Amazon links on every page, including redirectors and a few amzn.to short links
 // @author       oooooooo
@@ -13,9 +13,9 @@
 // @connect      amazon.com
 // @connect      amazon.co.uk
 // @connect      amazon.de
-// @updateURL    https://github.com/oooooooo/remove-22/raw/main/remove-22.user.js
-// @downloadURL  https://github.com/oooooooo/remove-22/raw/main/remove-22.user.js
-// @supportURL   https://github.com/oooooooo/remove-22/
+// @updateURL    https://github.com/oooooooo/remove-22.user.js/raw/main/remove-22.user.js
+// @downloadURL  https://github.com/oooooooo/remove-22.user.js/raw/main/remove-22.user.js
+// @supportURL   https://github.com/oooooooo/remove-22.user.js/
 // ==/UserScript==
 
 (() => {
