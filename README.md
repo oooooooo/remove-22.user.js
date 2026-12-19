@@ -5,21 +5,28 @@
 > — マイロー・マインダーバインダー
 > [キャッチ＝22](https://www.amazon.co.jp/dp/B01CQMK4BY)
 
-Amazon アソシエイトリンクを取り除きます。
+Amazon アソシエイトの tag（`-22`）と、代表的な追跡パラメータを、
+ページ上のリンクと開いているページの URL から取り除きます。
 
 ## 取り除くもの
 
-- Amazon へのリンク（旧形式の `/exec/obidos/ASIN/<asin>/<tag>/` を含む）
+### Amazon アソシエイトの tag（`-22` で終わるものだけ）
+
+- Amazon へのリンクの `tag=…-22`（旧形式の `/exec/obidos/ASIN/<asin>/<tag>/` を含む）
 - リダイレクタに埋め込まれた Amazon の URL（パーセントエンコードされたものを含む）
 - 本文中の `amzn.to` 短縮リンク（Tampermonkey 5.3.2 以上のみ。最大 3 件。
   Cookie なしの `HEAD` リクエストで、Amazon には送らずに展開）
 
-## 触らないもの
+### 追跡パラメータ（すべてのリンクとページ URL から）
 
-- 編集中の本文（`contenteditable`、`designMode`）のリンク。自分の記事は書き換わらない
-- 署名付きのリダイレクタ（Google、Facebook、YouTube）
-- URL を識別子として使うサービス（Wayback Machine、archive.today、はてなブックマーク）
-- Amazon アソシエイト・セントラル
+- `utm_*`（`utm_source`、`utm_medium` など）
+- 主な広告のクリック ID：`fbclid`、`gclid`、`dclid`、`gbraid`、`wbraid`、
+  `msclkid`、`ttclid`、`twclid`、`yclid`、`srsltid`
+- リダイレクタに埋め込まれた URL の中のものも取り除く
+
+追跡パラメータがないと壊れるサイト（Plex、Google マップなど）では、追跡パラメータを残します。
+一覧は [AdGuard URL Tracking filter](https://github.com/AdguardTeam/AdguardFilters/tree/master/TrackParamFilter/sections)
+の例外から取っています。これらのサイトでも、`-22` の tag は取り除きます。
 
 ## インストール
 

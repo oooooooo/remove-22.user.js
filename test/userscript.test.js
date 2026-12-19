@@ -498,6 +498,83 @@ describe("amzn.to expansion", () => {
 	});
 });
 
+describe("tracking parameters", () => {
+	it("strips utm_* from a link on any host and keeps other params", () => {
+		expect(
+			cleanLink(
+				"https://example.org/post?id=1&utm_source=x&utm_medium=y&UTM_Campaign=z#top",
+			),
+		).toBe("https://example.org/post?id=1#top");
+	});
+
+	it("drops the question mark when only utm_* was there", () => {
+		expect(cleanLink("https://example.org/post?utm_source=x")).toBe(
+			"https://example.org/post",
+		);
+	});
+
+	it("strips utm_* and the tag together from an Amazon link", () => {
+		expect(
+			cleanLink(
+				"https://www.amazon.co.jp/dp/B000000000?tag=foo-22&utm_source=x&th=1",
+			),
+		).toBe("https://www.amazon.co.jp/dp/B000000000?th=1");
+	});
+
+	it("strips utm_* from a percent-encoded destination", () => {
+		expect(
+			cleanLink(
+				"https://example.com/r?url=https%3A%2F%2Fexample.org%2Fa%3Fid%3D1%26utm_source%3Dx",
+			),
+		).toBe("https://example.com/r?url=https%3A%2F%2Fexample.org%2Fa%3Fid%3D1");
+	});
+
+	it("leaves params that only start like utm alone", () => {
+		const href = "https://example.org/post?utmost=1&my_utm_source=2";
+		expect(cleanLink(href)).toBe(href);
+	});
+
+	it("does not touch signed redirectors", () => {
+		const href =
+			"https://www.google.com/url?q=https://example.org/?utm_source=x&sa=D";
+		expect(cleanLink(href)).toBe(href);
+	});
+
+	it("strips the click IDs of the big ad platforms", () => {
+		expect(
+			cleanLink(
+				"https://example.org/?fbclid=a&gclid=b&msclkid=c&gbraid=d&wbraid=e&ttclid=f&twclid=g&yclid=h&dclid=i&srsltid=j&page=2",
+			),
+		).toBe("https://example.org/?page=2");
+	});
+
+	it("keeps tracking parameters on sites that need them, but still strips the tag", () => {
+		expect(cleanLink("https://app.plex.tv/auth-form/?utm_source=x")).toBe(
+			"https://app.plex.tv/auth-form/?utm_source=x",
+		);
+		expect(
+			cleanLink("https://www.google.com/maps/place/x?utm_campaign=y"),
+		).toBe("https://www.google.com/maps/place/x?utm_campaign=y");
+		expect(
+			cleanLink(
+				"https://reddit.app.link/?url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB000000000%3Ftag%3Dfoo-22&utm_content=x",
+			),
+		).toBe(
+			"https://reddit.app.link/?url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB000000000&utm_content=x",
+		);
+	});
+
+	it("keeps tracking parameters on a page URL that needs them", () => {
+		const win = run({ url: "https://www.metabase.com/docs?utm_term=x" });
+		expect(win.location.href).toBe("https://www.metabase.com/docs?utm_term=x");
+	});
+
+	it("cleans the page URL", () => {
+		const win = run({ url: "https://example.org/post?id=1&utm_source=x" });
+		expect(win.location.href).toBe("https://example.org/post?id=1");
+	});
+});
+
 describe("robustness", () => {
 	const tagged = (asin) => `https://www.amazon.co.jp/dp/${asin}?tag=foo-22`;
 	const clean = (asin) => `https://www.amazon.co.jp/dp/${asin}`;

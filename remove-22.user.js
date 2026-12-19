@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Remove=22: Amazon Affiliate Tag Remover
+// @name         Remove=22: Amazon Affiliate Tag & Tracking Parameter Remover
 // @namespace    https://github.com/oooooooo/remove-22.user.js
-// @version      1.4.1
-// @description  Strip Amazon associate tags (tag=*-22) from Amazon links on every page, including redirectors and a few amzn.to short links
+// @version      1.5.0
+// @description  Remove Amazon affiliate tags and tracking parameters from links
 // @author       oooooooo
 // @license      MIT
 // @match        *://*/*
@@ -19,15 +19,26 @@
 // ==/UserScript==
 
 (() => {
+	// Settings: change the values below to change the behaviour.
 	const CONFIG = {
-		// amzn.to hides its tag behind a redirect, so expanding one costs a network
-		// request. Spend that budget only on links the reader actually scrolls to.
+		// The most amzn.to links to expand on one page. amzn.to hides its tag
+		// behind a redirect, so expanding one costs a network request. Spend that
+		// budget only on links the reader actually scrolls to.
 		shortLinkLimit: 3,
+		// true: expand only links in the main content (main, article), not in
+		// sidebars, navigation or widgets. false: expand links anywhere.
 		shortLinkMainOnly: true,
+		// utm_*, fbclid, gclid, ... only tell the destination where the click came
+		// from. false: keep them and remove only the -22 tag.
+		removeTracking: true,
 	};
 
 	// Associate tags handed out by Amazon Japan always end with "-22".
 	const AFFILIATE_TAG = /^.+-22$/;
+	// Campaign parameters plus the click IDs of the big ad platforms. Click IDs
+	// rarely change, so this list needs a new name only every few years.
+	const TRACKING_KEY =
+		/^(?:utm_.*|fbclid|gclid|dclid|gbraid|wbraid|msclkid|ttclid|twclid|yclid|srsltid)$/i;
 	const AMAZON_HOST =
 		/(?:^|\.)(?:amazon\.(?:com(?:\.(?:au|be|br|mx|tr))?|co\.(?:jp|uk|za)|ae|ca|cn|de|eg|es|fr|ie|in|it|nl|pl|sa|se|sg)|amzn\.(?:to|asia|eu|com))$/i;
 	// Associates Central reads tag= to pick a tracking ID; stripping it breaks the dashboard.
@@ -44,6 +55,23 @@
 		{ host: /^web\.archive\.org$/i, path: /^\/web\// },
 		{ host: /^archive\.(?:today|ph|is|li|vn|md|fo)$/i, path: /^\// },
 		{ host: /^b\.hatena\.ne\.jp$/i, path: /^\/entry\// },
+	];
+	// Sites that read the tracking parameters themselves and break without them,
+	// taken from AdGuard's URL Tracking filter (TrackParamFilter allowlist.txt and
+	// the $denyallow exceptions in general_url.txt). The -22 tag is still removed.
+	const KEEPS_TRACKING = [
+		{ host: /(?:^|\.)google\.[a-z.]+$/i, path: /^\/maps(?:\/|$)/ },
+		{ host: /^ad\.doubleclick\.net$/i, path: /^\/ddm\/trackclk\// },
+		{ host: /^assetstore\.unity\.com$/i, path: /^\/packages\// },
+		{ host: /^allegro\.pl$/i, path: /^\/affiliate$/ },
+		{
+			host: /(?:^|\.)(?:3dnews\.ru|auto-swiat\.pl|businessinsider\.com\.pl|canadacompanyregistry\.com|eneba\.com|fakt\.pl|glavnoe\.life|hobbygames\.ru|komputerswiat\.pl|lanacion\.com\.ar|medonet\.pl|meituan\.com|metabase\.com|noizz\.pl|ofeminin\.pl|onet\.pl|plejada\.pl|plex\.tv|sendgb\.com|transfernow\.net|uploadnow\.[a-z]+|usprobioticguide\.com|video-shoper\.ru)$/i,
+			path: /^\//,
+		},
+		{
+			host: /^(?:carrefourpl\.snrpage\.com|gaugau\.futabanet\.jp|insurancexblog\.blogspot\.com|mmcref\.pl|rd\.bizrate\.com|reddit\.app\.link|redirects\.tradedoubler\.com|t\.send\.vt\.edu)$/i,
+			path: /^\//,
+		},
 	];
 	// Legacy link style: /exec/obidos/ASIN/<asin>/<tag>/ref=nosim
 	const LEGACY_TAG_PATH =
@@ -76,11 +104,14 @@
 		}
 	}
 
-	function isUntouchable(url) {
-		if (ASSOCIATES_HOST.test(url.hostname)) return true;
-		return UNTOUCHABLE.some(
+	function matchesRule(rules, url) {
+		return rules.some(
 			(rule) => rule.host.test(url.hostname) && rule.path.test(url.pathname),
 		);
+	}
+
+	function isUntouchable(url) {
+		return ASSOCIATES_HOST.test(url.hostname) || matchesRule(UNTOUCHABLE, url);
 	}
 
 	/**
@@ -145,6 +176,8 @@
 		}
 
 		const onAmazon = AMAZON_HOST.test(url.hostname);
+		const stripTracking =
+			CONFIG.removeTracking && !matchesRule(KEEPS_TRACKING, url);
 		let changed = false;
 
 		const rawQuery = url.search.slice(1);
@@ -162,6 +195,11 @@
 				const eq = pair.indexOf("=");
 				const rawKey = eq === -1 ? pair : pair.slice(0, eq);
 				const rawValue = eq === -1 ? "" : pair.slice(eq + 1);
+
+				if (stripTracking && TRACKING_KEY.test(decodeOnce(rawKey) ?? rawKey)) {
+					changed = true;
+					continue;
+				}
 
 				if (
 					(onAmazon || leaked) &&
