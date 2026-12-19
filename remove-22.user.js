@@ -4,7 +4,7 @@
 // @version      1.5.0
 // @description  Remove Amazon affiliate tags and tracking parameters from links
 // @author       oooooooo
-// @license      MIT
+// @license      AGPL-3.0-or-later
 // @match        *://*/*
 // @run-at       document-start
 // @grant        GM_xmlhttpRequest
@@ -17,6 +17,9 @@
 // @downloadURL  https://github.com/oooooooo/remove-22.user.js/raw/main/remove-22.user.js
 // @supportURL   https://github.com/oooooooo/remove-22.user.js/
 // ==/UserScript==
+
+// Copyright (C) 2026 oooooooo
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 (() => {
 	// Settings: change the values below to change the behaviour.

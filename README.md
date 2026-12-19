@@ -45,4 +45,4 @@ pnpm check
 
 ## ライセンス
 
-[MIT](LICENSE)
+[GNU AGPL v3.0 以降](LICENSE)（`AGPL-3.0-or-later`）
