@@ -7,7 +7,7 @@
 
 Amazon アソシエイトの tag（`-22`）と、代表的な追跡パラメータを、
 ページ上のリンクと開いているページの URL から取り除きます。
-Humble Bundle のアフィリエイトリンクは、Google 検索に差し替えます。
+`sjv.io` のアフィリエイトリンクは、Google 検索に差し替えます。
 
 ## 取り除くもの
 
@@ -29,10 +29,10 @@ Humble Bundle のアフィリエイトリンクは、Google 検索に差し替�
 一覧は [AdGuard URL Tracking filter](https://github.com/AdguardTeam/AdguardFilters/tree/master/TrackParamFilter/sections)
 の例外から取っています。これらのサイトでも、`-22` の tag は取り除きます。
 
-### Humble Bundle のアフィリエイトリンク（Google 検索に差し替え）
+### `sjv.io` のアフィリエイトリンク（Google 検索に差し替え）
 
-- `https://humblebundleinc.sjv.io/…` へのリンクを、リンクのテキストを Google 検索するリンクに差し替える
-- テキストに「Humble」がなければ、検索語の先頭に補う
+- `https://<店名>.sjv.io/…` へのリンクを、「店名 リンクのテキスト」を Google 検索するリンクに差し替える
+- 店名はサブドメインから取り、末尾の `inc` を除く（`humblebundleinc` は `humblebundle`）
 - 画像だけのリンクなど、テキストのないリンクは差し替えない
 
 ## インストール

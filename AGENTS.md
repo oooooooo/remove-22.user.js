@@ -2,7 +2,7 @@
 
 Remove=22 is a single-file userscript (`remove-22.user.js`). It strips Amazon
 associate tags that end in `-22` and common tracking parameters from links and
-from the page URL, and turns Humble Bundle affiliate links into Google searches.
+from the page URL, and turns `sjv.io` affiliate links into Google searches.
 
 ## Scope
 
@@ -12,8 +12,8 @@ sites share (`utm_*` plus the click IDs of the big ad platforms in
 tools such as ClearURLs or AdGuard. That keeps `TRACKING_KEY` stable for years
 at a time. `AFFILIATE_TAG` matches only `-22` on purpose.
 
-The one replacement is `HUMBLE_AFFILIATE`: a `humblebundleinc.sjv.io` link
-becomes a Google search for its text.
+The one replacement is `SJV_AFFILIATE`: a `<shop>.sjv.io` link becomes a Google
+search for the shop and the link text.
 
 ## Userscript header
 
@@ -57,5 +57,5 @@ expansion.
   `pnpm exec biome check --write .` applies its fixes.
 - `README.md` (Japanese) matches the code: its section 取り除くもの lists
   everything the script removes and names the `KEEPS_TRACKING` source. The
-  README describes removals and the Humble Bundle replacement only; `CONFIG` is
+  README describes removals and the `sjv.io` replacement only; `CONFIG` is
   documented by its comments in the source.
