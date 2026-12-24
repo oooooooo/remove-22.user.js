@@ -575,7 +575,7 @@ describe("tracking parameters", () => {
 	});
 });
 
-describe("Humble Bundle affiliate links", () => {
+describe("sjv.io affiliate links", () => {
 	const AFFILIATE = "https://humblebundleinc.sjv.io/Ag9aPK";
 
 	/** Returns the link's href once the page has finished loading. */
@@ -585,17 +585,26 @@ describe("Humble Bundle affiliate links", () => {
 		return win.document.getElementById("a").getAttribute("href");
 	}
 
-	it("turns the link into a Google search for its text, adding the missing Humble", async () => {
-		expect(await hrefAfterLoad("Party Games for the Holidays")).toBe(
-			"https://www.google.com/search?q=Humble+Party+Games+for+the+Holidays",
-		);
-	});
-
-	it("does not repeat a Humble that the text already has", async () => {
-		expect(await hrefAfterLoad("Humble Choice")).toBe(
-			"https://www.google.com/search?q=Humble+Choice",
-		);
-	});
+	it.each([
+		[
+			"https://greenmangaming.sjv.io/0GWOzR",
+			"TONS OF GUNS BUNDLE",
+			"greenmangaming+TONS+OF+GUNS+BUNDLE",
+		],
+		[
+			AFFILIATE,
+			"Party Games for the Holidays",
+			"humblebundle+Party+Games+for+the+Holidays",
+		],
+		["https://shop.eu.sjv.io/abc", "Sale", "shop.eu+Sale"],
+	])(
+		"turns %s into a Google search for the shop and the link text",
+		async (href, text, query) => {
+			expect(await hrefAfterLoad(text, href)).toBe(
+				`https://www.google.com/search?q=${query}`,
+			);
+		},
+	);
 
 	it.each([
 		["an image", '<img src="banner.png">'],
@@ -609,7 +618,7 @@ describe("Humble Bundle affiliate links", () => {
 		expect(await hrefAfterLoad(content)).toBe(AFFILIATE);
 	});
 
-	it.each(["https://humblebundleinc.sjv.io/", "https://other.sjv.io/Ag9aPK"])(
+	it.each(["https://humblebundleinc.sjv.io/", "https://notsjv.io/Ag9aPK"])(
 		"leaves %s alone",
 		async (href) => {
 			expect(await hrefAfterLoad("Party Games", href)).toBe(href);
@@ -623,7 +632,7 @@ describe("Humble Bundle affiliate links", () => {
 		anchor.append(" Games");
 		await settle();
 		expect(anchor.getAttribute("href")).toBe(
-			"https://www.google.com/search?q=Humble+Party+Games",
+			"https://www.google.com/search?q=humblebundle+Party+Games",
 		);
 	});
 
@@ -633,7 +642,7 @@ describe("Humble Bundle affiliate links", () => {
 		expect(win.document.readyState).toBe("loading");
 		anchor.dispatchEvent(new win.MouseEvent("mousedown", { bubbles: true }));
 		expect(anchor.getAttribute("href")).toBe(
-			"https://www.google.com/search?q=Humble+Party+Games",
+			"https://www.google.com/search?q=humblebundle+Party+Games",
 		);
 	});
 });

@@ -2,7 +2,7 @@
 // @name         Remove=22
 // @namespace    https://github.com/oooooooo/remove-22.user.js
 // @version      1.6.0
-// @description  Remove Amazon affiliate tags and tracking parameters from links, and turn Humble Bundle affiliate links into Google searches
+// @description  Remove Amazon affiliate tags and tracking parameters from links, and turn sjv.io affiliate links into Google searches
 // @author       oooooooo
 // @license      AGPL-3.0-or-later
 // @match        *://*/*
@@ -84,8 +84,9 @@
 	const EMBEDDED_URL_START =
 		/^(?:https?:\/\/|https?%(?:3a|25)|\/\/|%2f%2f|%252f)/i;
 	const SHORT_HOST = /^(?:www\.)?amzn\.to$/i;
-	// Humble Bundle's affiliate links hide the destination behind an opaque ID.
-	const HUMBLE_AFFILIATE = /^https:\/\/humblebundleinc\.sjv\.io\/.+/i;
+	// sjv.io affiliate links hide the destination behind an opaque ID; only the
+	// subdomain names the shop.
+	const SJV_AFFILIATE = /^https:\/\/([^/@]+)\.sjv\.io\/.+/;
 	const MAIN_CONTENT = 'main, [role="main"], article';
 	const OFF_CONTENT =
 		'aside, nav, header, footer, [role="complementary"], [role="navigation"], [role="banner"], [role="contentinfo"], [class*="sidebar" i], [id*="sidebar" i], [class*="widget" i]';
@@ -435,7 +436,7 @@
 		else resolveShortLink(anchor);
 	}
 
-	// --- Humble Bundle search --------------------------------------------------
+	// --- sjv.io search ---------------------------------------------------------
 
 	/** Returns the link's text without the markup and code that textContent includes. */
 	function linkText(anchor) {
@@ -448,15 +449,15 @@
 		return text.trim().replace(/\s+/g, " ");
 	}
 
-	/** Returns a Google search for the text of a Humble Bundle affiliate link, or null. */
-	function humbleSearch(anchor) {
-		const url = absolute(anchor);
-		if (!url || !HUMBLE_AFFILIATE.test(url.href)) return null;
+	/** Returns a Google search for the shop and text of an sjv.io link, or null. */
+	function sjvSearch(anchor) {
+		const match = SJV_AFFILIATE.exec(absolute(anchor)?.href);
+		if (!match) return null;
 		const text = linkText(anchor);
 		if (!text) return null;
-		// Sites often leave the shop's name out of the link text.
-		const query = /humble/i.test(text) ? text : `Humble ${text}`;
-		return `https://www.google.com/search?${new URLSearchParams({ q: query })}`;
+		// Some shops register with a company suffix: humblebundleinc.
+		const shop = match[1].replace(/inc$/, "");
+		return `https://www.google.com/search?${new URLSearchParams({ q: `${shop} ${text}` })}`;
 	}
 
 	// --- DOM plumbing ----------------------------------------------------------
@@ -472,7 +473,7 @@
 		// DOMContentLoaded cleans the link again; a link in use cannot wait.
 		const textReady = inUse || document.readyState !== "loading";
 		const cleaned =
-			(textReady && humbleSearch(anchor)) ||
+			(textReady && sjvSearch(anchor)) ||
 			cleanUrl(href, 0, anchor.baseURI || location.href);
 		if (cleaned) setHref(anchor, cleaned);
 		else noteUntaggedHref(anchor, href);
