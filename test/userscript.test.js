@@ -575,6 +575,69 @@ describe("tracking parameters", () => {
 	});
 });
 
+describe("Humble Bundle affiliate links", () => {
+	const AFFILIATE = "https://humblebundleinc.sjv.io/Ag9aPK";
+
+	/** Returns the link's href once the page has finished loading. */
+	async function hrefAfterLoad(text, href = AFFILIATE) {
+		const win = run({ html: `<a id="a" href="${href}">${text}</a>` });
+		await settle();
+		return win.document.getElementById("a").getAttribute("href");
+	}
+
+	it("turns the link into a Google search for its text, adding the missing Humble", async () => {
+		expect(await hrefAfterLoad("Party Games for the Holidays")).toBe(
+			"https://www.google.com/search?q=Humble+Party+Games+for+the+Holidays",
+		);
+	});
+
+	it("does not repeat a Humble that the text already has", async () => {
+		expect(await hrefAfterLoad("Humble Choice")).toBe(
+			"https://www.google.com/search?q=Humble+Choice",
+		);
+	});
+
+	it.each([
+		["an image", '<img src="banner.png">'],
+		[
+			"a lazy-loaded image with a noscript fallback",
+			// Escaped because a browser running scripts parses noscript as text.
+			'<img><noscript>&lt;img src="banner.png"></noscript>',
+		],
+		["a styled image", '<style>img { width: 9px }</style><img src="b.png">'],
+	])("leaves a link holding only %s alone", async (_, content) => {
+		expect(await hrefAfterLoad(content)).toBe(AFFILIATE);
+	});
+
+	it.each(["https://humblebundleinc.sjv.io/", "https://other.sjv.io/Ag9aPK"])(
+		"leaves %s alone",
+		async (href) => {
+			expect(await hrefAfterLoad("Party Games", href)).toBe(href);
+		},
+	);
+
+	it("searches for the whole text when the page arrives in pieces", async () => {
+		const win = run({ html: `<a id="a" href="${AFFILIATE}">Party</a>` });
+		const anchor = win.document.getElementById("a");
+		expect(win.document.readyState).toBe("loading");
+		anchor.append(" Games");
+		await settle();
+		expect(anchor.getAttribute("href")).toBe(
+			"https://www.google.com/search?q=Humble+Party+Games",
+		);
+	});
+
+	it("replaces a link clicked while the page is still loading", () => {
+		const win = run({ html: `<a id="a" href="${AFFILIATE}">Party Games</a>` });
+		const anchor = win.document.getElementById("a");
+		expect(win.document.readyState).toBe("loading");
+		anchor.dispatchEvent(new win.MouseEvent("mousedown", { bubbles: true }));
+		expect(anchor.getAttribute("href")).toBe(
+			"https://www.google.com/search?q=Humble+Party+Games",
+		);
+	});
+});
+
 describe("robustness", () => {
 	const tagged = (asin) => `https://www.amazon.co.jp/dp/${asin}?tag=foo-22`;
 	const clean = (asin) => `https://www.amazon.co.jp/dp/${asin}`;

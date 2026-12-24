@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Remove=22: Amazon Affiliate Tag & Tracking Parameter Remover
+// @name         Remove=22
 // @namespace    https://github.com/oooooooo/remove-22.user.js
-// @version      1.5.0
-// @description  Remove Amazon affiliate tags and tracking parameters from links
+// @version      1.6.0
+// @description  Remove Amazon affiliate tags and tracking parameters from links, and turn Humble Bundle affiliate links into Google searches
 // @author       oooooooo
 // @license      AGPL-3.0-or-later
 // @match        *://*/*
@@ -84,6 +84,8 @@
 	const EMBEDDED_URL_START =
 		/^(?:https?:\/\/|https?%(?:3a|25)|\/\/|%2f%2f|%252f)/i;
 	const SHORT_HOST = /^(?:www\.)?amzn\.to$/i;
+	// Humble Bundle's affiliate links hide the destination behind an opaque ID.
+	const HUMBLE_AFFILIATE = /^https:\/\/humblebundleinc\.sjv\.io\/.+/i;
 	const MAIN_CONTENT = 'main, [role="main"], article';
 	const OFF_CONTENT =
 		'aside, nav, header, footer, [role="complementary"], [role="navigation"], [role="banner"], [role="contentinfo"], [class*="sidebar" i], [id*="sidebar" i], [class*="widget" i]';
@@ -433,16 +435,45 @@
 		else resolveShortLink(anchor);
 	}
 
+	// --- Humble Bundle search --------------------------------------------------
+
+	/** Returns the link's text without the markup and code that textContent includes. */
+	function linkText(anchor) {
+		const walker = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+		let text = "";
+		while (walker.nextNode()) {
+			const { data, parentElement } = walker.currentNode;
+			if (!parentElement.closest("noscript, script, style")) text += data;
+		}
+		return text.trim().replace(/\s+/g, " ");
+	}
+
+	/** Returns a Google search for the text of a Humble Bundle affiliate link, or null. */
+	function humbleSearch(anchor) {
+		const url = absolute(anchor);
+		if (!url || !HUMBLE_AFFILIATE.test(url.href)) return null;
+		const text = linkText(anchor);
+		if (!text) return null;
+		// Sites often leave the shop's name out of the link text.
+		const query = /humble/i.test(text) ? text : `Humble ${text}`;
+		return `https://www.google.com/search?${new URLSearchParams({ q: query })}`;
+	}
+
 	// --- DOM plumbing ----------------------------------------------------------
 
-	function cleanAnchor(anchor) {
+	function cleanAnchor(anchor, inUse = false) {
 		if (isEditable(anchor)) return;
 		const href = anchor.getAttribute("href");
 		if (!href) {
 			rewrites.delete(anchor);
 			return;
 		}
-		const cleaned = cleanUrl(href, 0, anchor.baseURI || location.href);
+		// While the page loads, the link text may have arrived only in part.
+		// DOMContentLoaded cleans the link again; a link in use cannot wait.
+		const textReady = inUse || document.readyState !== "loading";
+		const cleaned =
+			(textReady && humbleSearch(anchor)) ||
+			cleanUrl(href, 0, anchor.baseURI || location.href);
 		if (cleaned) setHref(anchor, cleaned);
 		else noteUntaggedHref(anchor, href);
 		queueShortLink(anchor);
@@ -502,7 +533,9 @@
 	// Sites rewrite hrefs right before navigating, so clean once more at that moment.
 	const cleanTarget = (event) => {
 		const target = event.target;
-		if (target instanceof Element) cleanTree(target.closest("a[href]"));
+		if (!(target instanceof Element)) return;
+		const anchor = target.closest("a[href]");
+		if (anchor) cleanAnchor(anchor, true);
 	};
 	for (const type of [
 		"pointerdown",
