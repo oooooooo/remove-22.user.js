@@ -87,7 +87,7 @@
 	const SHORT_HOST = /^(?:www\.)?amzn\.to$/i;
 	// sjv.io affiliate links hide the destination behind an opaque ID; only the
 	// subdomain names the shop.
-	const SJV_AFFILIATE = /^https:\/\/([^/@]+)\.sjv\.io\/.+/;
+	const SJV_AFFILIATE = /^https:\/\/([^/@]+)\.sjv\.io\/[^?#]/;
 	const MAIN_CONTENT = 'main, [role="main"], article';
 	const OFF_CONTENT =
 		'aside, nav, header, footer, [role="complementary"], [role="navigation"], [role="banner"], [role="contentinfo"], [class*="sidebar" i], [id*="sidebar" i], [class*="widget" i]';
