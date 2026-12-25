@@ -23,6 +23,7 @@ Amazon アソシエイトの tag（`-22`）と、代表的な追跡パラメー�
 - `utm_*`（`utm_source`、`utm_medium` など）
 - 主な広告のクリック ID：`fbclid`、`gclid`、`dclid`、`gbraid`、`wbraid`、
   `msclkid`、`ttclid`、`twclid`、`yclid`、`srsltid`
+- `shem`（公式の説明はないが、無関係な多くのサイトの URL に付いている）
 - リダイレクタに埋め込まれた URL の中のものも取り除く
 
 追跡パラメータがないと壊れるサイト（Plex、Google マップなど）では、追跡パラメータを残します。

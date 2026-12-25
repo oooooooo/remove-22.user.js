@@ -12,6 +12,9 @@ sites share (`utm_*` plus the click IDs of the big ad platforms in
 tools such as ClearURLs or AdGuard. That keeps `TRACKING_KEY` stable for years
 at a time. `AFFILIATE_TAG` matches only `-22` on purpose.
 
+`shem` is the one exception in `TRACKING_KEY`: it is undocumented and not an ad
+click ID, but it shows up on links to many unrelated sites.
+
 The one replacement is `SJV_AFFILIATE`: a `<shop>.sjv.io` link becomes a Google
 search for the shop and the link text.
 
