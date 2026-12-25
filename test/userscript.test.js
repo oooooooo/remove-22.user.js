@@ -627,12 +627,14 @@ describe("sjv.io affiliate links", () => {
 		expect(await hrefAfterLoad(content)).toBe(AFFILIATE);
 	});
 
-	it.each(["https://humblebundleinc.sjv.io/", "https://notsjv.io/Ag9aPK"])(
-		"leaves %s alone",
-		async (href) => {
-			expect(await hrefAfterLoad("Party Games", href)).toBe(href);
-		},
-	);
+	it.each([
+		"https://humblebundleinc.sjv.io/",
+		"https://humblebundleinc.sjv.io/?sku=1",
+		"https://humblebundleinc.sjv.io/#top",
+		"https://notsjv.io/Ag9aPK",
+	])("leaves %s alone", async (href) => {
+		expect(await hrefAfterLoad("Party Games", href)).toBe(href);
+	});
 
 	it("searches for the whole text when the page arrives in pieces", async () => {
 		const win = run({ html: `<a id="a" href="${AFFILIATE}">Party</a>` });
