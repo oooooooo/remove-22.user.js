@@ -40,8 +40,9 @@
 	const AFFILIATE_TAG = /^.+-22$/;
 	// Campaign parameters plus the click IDs of the big ad platforms. Click IDs
 	// rarely change, so this list needs a new name only every few years.
+	// shem is undocumented, but shows up on links to many unrelated sites.
 	const TRACKING_KEY =
-		/^(?:utm_.*|fbclid|gclid|dclid|gbraid|wbraid|msclkid|ttclid|twclid|yclid|srsltid)$/i;
+		/^(?:utm_.*|fbclid|gclid|dclid|gbraid|wbraid|msclkid|ttclid|twclid|yclid|srsltid|shem)$/i;
 	const AMAZON_HOST =
 		/(?:^|\.)(?:amazon\.(?:com(?:\.(?:au|be|br|mx|tr))?|co\.(?:jp|uk|za)|ae|ca|cn|de|eg|es|fr|ie|in|it|nl|pl|sa|se|sg)|amzn\.(?:to|asia|eu|com))$/i;
 	// Associates Central reads tag= to pick a tracking ID; stripping it breaks the dashboard.

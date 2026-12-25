@@ -548,6 +548,15 @@ describe("tracking parameters", () => {
 		).toBe("https://example.org/?page=2");
 	});
 
+	it("strips shem, with or without other params", () => {
+		expect(cleanLink("https://pocket-id.org/?shem=aimgspe,")).toBe(
+			"https://pocket-id.org/",
+		);
+		expect(cleanLink("https://example.org/?sku=1&shem=aimgspe%2C")).toBe(
+			"https://example.org/?sku=1",
+		);
+	});
+
 	it("keeps tracking parameters on sites that need them, but still strips the tag", () => {
 		expect(cleanLink("https://app.plex.tv/auth-form/?utm_source=x")).toBe(
 			"https://app.plex.tv/auth-form/?utm_source=x",
